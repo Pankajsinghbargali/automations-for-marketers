@@ -54,16 +54,18 @@ Under the hood it is all **webhooks** (one app telling another "this just happen
 
 ## 🔗 Related Repositories
 
-These four repos are one family — one system for running marketing with AI and automation:
+These six repos are one family — one system for running marketing with AI and automation:
 
 - 🎯 [marketing-skills-for-marketers](https://github.com/Pankajsinghbargali/marketing-skills-for-marketers) — 81 original marketing skills for AI agents, plus a verified tools guide
 - 🏠 [real-estate-automation](https://github.com/Pankajsinghbargali/real-estate-automation) — WhatsApp flows, call flows, listing verification and n8n workflows for real estate
 - 📱 [social-media-automation](https://github.com/Pankajsinghbargali/social-media-automation) — per-platform social playbooks, tools and workflows
+- 🤖 [ai-in-marketing](https://github.com/Pankajsinghbargali/ai-in-marketing) — models, costs, APIs, local AI, ready prompts and skills for using AI in marketing
+- 🧭 [marketing-ecosystem](https://github.com/Pankajsinghbargali/marketing-ecosystem) — the hub that routes every marketing task to the right repo, skill and tool
 
 This repo is the automation brain of the family. The others hold the skills and the vertical playbooks.
 
 <p align="center">
-  <img src="https://media.giphy.com/media/1xVhhfrZNVv2AEaYF6/giphy.gif" width="220" alt="Celebration — huge shoutout to my brothers"/>
+  <img src="https://media.giphy.com/media/1xVhhfrZNVv2AEaYF6/200w.gif" width="220" alt="Celebration — huge shoutout to my brothers"/>
 </p>
 
 > 🙌 Huge Shoutout to My Brothers — [Bharat Singh](https://github.com/imbharat420) & [Techh Jork](https://github.com/techhjork) — the tech brains behind the scenes who patiently explain every tech bit to me and helped make all of this happen. Go follow them! ⭐

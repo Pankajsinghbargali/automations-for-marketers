@@ -1,5 +1,7 @@
 # ⚡ Automations for Marketers
 
+[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE) ![n8n Workflows](https://img.shields.io/badge/n8n_Workflows-5-orange)
+
 **The complete automation knowledge hub for marketers — ads, leads, dashboards, social, email, voice and AI, explained simply and built to use.**
 
 Most marketers lose hours every week to work a machine should do: copying leads from a form into a CRM, screenshotting ad numbers for a report, chasing a follow-up that should have gone out on its own. This repo is the full map of how to hand that work over, safely, one workflow at a time.

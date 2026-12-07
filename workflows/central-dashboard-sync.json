@@ -1,0 +1,162 @@
+{
+  "name": "Central Dashboard Sync - Meta + GA4 to Sheet",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "days",
+              "daysInterval": 1,
+              "triggerAtHour": 8
+            }
+          ]
+        }
+      },
+      "id": "c1",
+      "name": "Schedule Trigger - Daily",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1,
+      "position": [
+        240,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "https://graph.facebook.com/v21.0/act_YOUR_AD_ACCOUNT_ID/insights",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {}
+      },
+      "id": "c2",
+      "name": "Pull Meta Ads Insights (placeholder)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 1,
+      "position": [
+        460,
+        200
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "YOUR_META_CREDENTIAL_ID",
+          "name": "Meta Ads access token (your own)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://analyticsdata.googleapis.com/v1beta/properties/YOUR_GA4_PROPERTY_ID:runReport",
+        "sendBody": true,
+        "contentType": "json",
+        "jsonBody": "{}",
+        "options": {}
+      },
+      "id": "c3",
+      "name": "Pull GA4 Report (placeholder)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 1,
+      "position": [
+        460,
+        420
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "combinationMode": "mergeByIndex",
+        "options": {}
+      },
+      "id": "c4",
+      "name": "Merge Ad + GA4 Data",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 1,
+      "position": [
+        680,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": "YOUR_DASHBOARD_SHEET_ID",
+        "sheetName": "Daily Sync",
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": null
+        },
+        "options": {}
+      },
+      "id": "c5",
+      "name": "Write to Google Sheet (feeds Looker Studio)",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 1,
+      "position": [
+        900,
+        300
+      ]
+    }
+  ],
+  "connections": {
+    "Schedule Trigger - Daily": {
+      "main": [
+        [
+          {
+            "node": "Pull Meta Ads Insights (placeholder)",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Pull GA4 Report (placeholder)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pull Meta Ads Insights (placeholder)": {
+      "main": [
+        [
+          {
+            "node": "Merge Ad + GA4 Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pull GA4 Report (placeholder)": {
+      "main": [
+        [
+          {
+            "node": "Merge Ad + GA4 Data",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Merge Ad + GA4 Data": {
+      "main": [
+        [
+          {
+            "node": "Write to Google Sheet (feeds Looker Studio)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "saveDataErrorExecution": "all"
+  },
+  "staticData": null,
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": false
+  }
+}

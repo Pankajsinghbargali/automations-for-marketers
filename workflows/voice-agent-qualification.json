@@ -1,0 +1,114 @@
+{
+  "name": "Voice Agent Qualification",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "voice-call-ended",
+        "responseMode": "onReceived",
+        "options": {}
+      },
+      "id": "e1",
+      "name": "Webhook - Voice Agent Call Ended",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1,
+      "position": [
+        240,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "functionCode": "const c=$input.first().json; const s=((c.summary||'')+' '+(c.transcript||'')).toLowerCase(); let score=0; if(s.includes('budget'))score+=25; if(s.includes('site visit')||s.includes('visit'))score+=30; if(s.includes('buy')||s.includes('book'))score+=25; if((c.duration||0)>120)score+=20; const grade=score>=70?'Hot':score>=40?'Warm':'Cold'; return [{json:{...c,lead_score:score,lead_grade:grade}}];"
+      },
+      "id": "e2",
+      "name": "Score Lead from Transcript/Summary",
+      "type": "n8n-nodes-base.function",
+      "typeVersion": 1,
+      "position": [
+        460,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://YOUR_CRM_API_URL/contacts/update",
+        "sendBody": true,
+        "contentType": "json",
+        "jsonBody": "={{ JSON.stringify($json) }}",
+        "options": {}
+      },
+      "id": "e3",
+      "name": "Update CRM via HTTP",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 1,
+      "position": [
+        680,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://YOUR_OWNER_NOTIFICATION_WEBHOOK_URL",
+        "sendBody": true,
+        "contentType": "json",
+        "jsonBody": "={\"text\": \"Voice lead scored \" + $json.lead_score + \" (\" + $json.lead_grade + \")\"}",
+        "options": {}
+      },
+      "id": "e4",
+      "name": "Notify Owner via Webhook",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 1,
+      "position": [
+        900,
+        300
+      ]
+    }
+  ],
+  "connections": {
+    "Webhook - Voice Agent Call Ended": {
+      "main": [
+        [
+          {
+            "node": "Score Lead from Transcript/Summary",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Score Lead from Transcript/Summary": {
+      "main": [
+        [
+          {
+            "node": "Update CRM via HTTP",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update CRM via HTTP": {
+      "main": [
+        [
+          {
+            "node": "Notify Owner via Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "saveDataErrorExecution": "all"
+  },
+  "staticData": null,
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": false
+  }
+}

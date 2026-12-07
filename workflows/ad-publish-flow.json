@@ -1,0 +1,127 @@
+{
+  "name": "Ad Publish Flow - Meta Draft (PAUSED)",
+  "nodes": [
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "documentId": "YOUR_GOOGLE_SHEET_ID",
+        "sheetName": "Campaigns"
+      },
+      "id": "a1",
+      "name": "Google Sheets Trigger - New Campaign Row",
+      "type": "n8n-nodes-base.googleSheetsTrigger",
+      "typeVersion": 1,
+      "position": [
+        240,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "functionCode": "// Safety: status is hard-coded to PAUSED. Never change to ACTIVE without manual review.\nconst r=$input.first().json;\nreturn [{json:{name:r.campaign_name||'New Campaign - DRAFT',objective:r.objective||'OUTCOME_LEADS',status:'PAUSED',daily_budget:r.daily_budget||1000,special_ad_categories:[]}}];"
+      },
+      "id": "a2",
+      "name": "Build Meta Campaign Payload (PAUSED)",
+      "type": "n8n-nodes-base.function",
+      "typeVersion": 1,
+      "position": [
+        460,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://graph.facebook.com/v21.0/act_YOUR_AD_ACCOUNT_ID/campaigns",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "contentType": "json",
+        "jsonBody": "={{ JSON.stringify($json) }}",
+        "options": {}
+      },
+      "id": "a3",
+      "name": "Create Meta Campaign (Draft) via Graph API",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 1,
+      "position": [
+        680,
+        300
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "YOUR_META_CREDENTIAL_ID",
+          "name": "Meta Ads access token (your own)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://YOUR_NOTIFICATION_WEBHOOK_URL",
+        "sendBody": true,
+        "contentType": "json",
+        "jsonBody": "={\"text\": \"Draft Meta campaign created (PAUSED): \" + $json.name}",
+        "options": {}
+      },
+      "id": "a4",
+      "name": "Notify Team (Slack / WhatsApp style webhook)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 1,
+      "position": [
+        900,
+        300
+      ]
+    }
+  ],
+  "connections": {
+    "Google Sheets Trigger - New Campaign Row": {
+      "main": [
+        [
+          {
+            "node": "Build Meta Campaign Payload (PAUSED)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Meta Campaign Payload (PAUSED)": {
+      "main": [
+        [
+          {
+            "node": "Create Meta Campaign (Draft) via Graph API",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create Meta Campaign (Draft) via Graph API": {
+      "main": [
+        [
+          {
+            "node": "Notify Team (Slack / WhatsApp style webhook)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "saveDataErrorExecution": "all"
+  },
+  "staticData": null,
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": false
+  }
+}
